@@ -73,4 +73,40 @@ public class EmployersModel : PageModel
         await _connectionService.CreateConnectionAsync(currentUser.Id, userId);
         return RedirectToPage();
     }
+
+    public async Task<IActionResult> OnPostCloseJobAsync(int jobId)
+    {
+        var currentUser = await _userManager.GetUserAsync(User);
+        if (currentUser == null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var jobOffer = await _jobOfferService.GetJobOfferByIdAsync(jobId);
+        if (jobOffer == null || jobOffer.PosterId != currentUser.Id)
+        {
+            return Forbid();
+        }
+
+        await _jobOfferService.CloseJobOfferAsync(jobId);
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostDeleteJobAsync(int jobId)
+    {
+        var currentUser = await _userManager.GetUserAsync(User);
+        if (currentUser == null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var jobOffer = await _jobOfferService.GetJobOfferByIdAsync(jobId);
+        if (jobOffer == null || jobOffer.PosterId != currentUser.Id)
+        {
+            return Forbid();
+        }
+
+        await _jobOfferService.DeleteJobOfferAsync(jobId);
+        return RedirectToPage();
+    }
 }

@@ -14,9 +14,14 @@
                 </div>
                 @if (Model.IsExternalUser)
                 {
-                    <a asp-page="/External/CreateJobOffer" class="btn btn-primary btn-lg">
-                        <i class="fas fa-plus-circle me-2"></i>Post a Job Offer
-                    </a>
+                    <div class="d-flex gap-2">
+                        <a asp-page="/External/CreateJobOffer" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Post a Job Offer
+                        </a>
+                        <a asp-page="/External/MyJobOffers" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-list me-2"></i>My Job Offers
+                        </a>
+                    </div>
                 }
             </div>
         </div>
@@ -142,12 +147,33 @@
                             }
                         </div>
                         <div class="card-footer bg-white border-top pt-3 pb-3">
-                            <div class="d-flex gap-2">
+                            <div class="d-flex gap-2 flex-wrap">
                                 <a href="@job.Link" target="_blank" rel="noopener noreferrer" 
                                    class="btn btn-primary flex-grow-1">
                                     <i class="fas fa-paper-plane me-2"></i>Apply
                                 </a>
-                                @if (Model.CurrentUser != null && job.PosterId != Model.CurrentUser.Id)
+                                @if (Model.CurrentUser != null && job.PosterId == Model.CurrentUser.Id)
+                                {
+                                    <!-- Owner actions -->
+                                    @if (job.Status == EagleConnect.Models.JobOfferStatus.Active)
+                                    {
+                                        <form method="post" asp-page-handler="CloseJob" class="d-inline">
+                                            <input type="hidden" name="jobId" value="@job.Id" />
+                                            <button type="submit" class="btn btn-outline-warning" 
+                                                    onclick="return confirm('Close this job offer?')">
+                                                <i class="fas fa-times-circle"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    <form method="post" asp-page-handler="DeleteJob" class="d-inline">
+                                        <input type="hidden" name="jobId" value="@job.Id" />
+                                        <button type="submit" class="btn btn-outline-danger" 
+                                                onclick="return confirm('Delete this job offer permanently?')">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else if (Model.CurrentUser != null && job.PosterId != Model.CurrentUser.Id)
                                 {
                                     @if (posterConnection == EagleConnect.Models.ConnectionStatus.Accepted)
                                     {

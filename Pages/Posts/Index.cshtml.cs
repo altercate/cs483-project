@@ -51,4 +51,54 @@ public class IndexModel : PageModel
         var connection = await _connectionService.GetConnectionAsync(CurrentUser.Id, otherUserId);
         return connection?.Id;
     }
+
+    public async Task<IActionResult> OnPostCloseAsync(int postId)
+    {
+        if (User.Identity?.Name == null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        CurrentUser = await _userService.GetUserByEmailAsync(User.Identity.Name);
+        if (CurrentUser == null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var posts = await _postService.GetConnectionPostsByPosterAsync(CurrentUser.Id);
+        var post = posts.FirstOrDefault(p => p.Id == postId);
+        
+        if (post == null)
+        {
+            return Forbid();
+        }
+
+        await _postService.CloseConnectionPostAsync(postId);
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostDeleteAsync(int postId)
+    {
+        if (User.Identity?.Name == null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        CurrentUser = await _userService.GetUserByEmailAsync(User.Identity.Name);
+        if (CurrentUser == null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var posts = await _postService.GetConnectionPostsByPosterAsync(CurrentUser.Id);
+        var post = posts.FirstOrDefault(p => p.Id == postId);
+        
+        if (post == null)
+        {
+            return Forbid();
+        }
+
+        await _postService.DeleteConnectionPostAsync(postId);
+        return RedirectToPage();
+    }
 }

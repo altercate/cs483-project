@@ -1,0 +1,206 @@
+@page
+@model EagleConnect.Pages.External.MyJobOffersModel
+@{
+    ViewData["Title"] = "My Job Offers";
+}
+
+<style>
+    .job-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .job-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="display-5 fw-bold text-primary">
+                        <i class="fas fa-briefcase me-2"></i>My Job Offers
+                    </h1>
+                    <p class="lead text-muted mb-0">Manage your posted job opportunities</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-page="/External/CreateJobOffer" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Post New Job
+                    </a>
+                    <a asp-page="/External/Employers" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Employers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center py-3">
+                    <h3 class="mb-0">@Model.MyJobOffers.Count(j => j.Status == EagleConnect.Models.JobOfferStatus.Active)</h3>
+                    <small>Active Jobs</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body text-center py-3">
+                    <h3 class="mb-0">@Model.MyJobOffers.Count(j => j.Status == EagleConnect.Models.JobOfferStatus.Closed)</h3>
+                    <small>Closed Jobs</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center py-3">
+                    <h3 class="mb-0">@Model.MyJobOffers.Count(j => j.Status == EagleConnect.Models.JobOfferStatus.Expired)</h3>
+                    <small>Expired Jobs</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.MyJobOffers.Any())
+    {
+        <div class="row">
+            @foreach (var job in Model.MyJobOffers)
+            {
+                var daysLeft = (job.ApplicationDeadline - DateTime.UtcNow).Days;
+                var statusClass = job.Status switch
+                {
+                    EagleConnect.Models.JobOfferStatus.Active => "bg-success",
+                    EagleConnect.Models.JobOfferStatus.Closed => "bg-secondary",
+                    EagleConnect.Models.JobOfferStatus.Expired => "bg-warning text-dark",
+                    _ => "bg-secondary"
+                };
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card job-card h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <h5 class="mb-0 fw-bold">@job.Title</h5>
+                            <span class="badge @statusClass status-badge">@job.Status</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <p class="text-muted mb-1">
+                                    <i class="fas fa-building me-2"></i>@(job.CompanyName ?? Model.CurrentUser?.Company ?? "Company")
+                                </p>
+                                @if (!string.IsNullOrEmpty(job.Location))
+                                {
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-map-marker-alt me-2"></i>@job.Location
+                                    </p>
+                                }
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-primary fw-semibold">Description</h6>
+                                <p class="text-muted small" style="max-height: 60px; overflow: hidden;">@job.Description</p>
+                            </div>
+
+                            <div class="row text-muted small mb-3">
+                                <div class="col-6">
+                                    <i class="fas fa-calendar-plus me-1"></i>
+                                    Posted: @job.PostedDate.ToString("MMM d, yyyy")
+                                </div>
+                                <div class="col-6">
+                                    <i class="fas fa-calendar-times me-1"></i>
+                                    Deadline: @job.ApplicationDeadline.ToString("MMM d, yyyy")
+                                </div>
+                            </div>
+
+                            @if (job.Status == EagleConnect.Models.JobOfferStatus.Active && daysLeft <= 7)
+                            {
+                                <div class="alert alert-warning py-2 mb-3">
+                                    <small>
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        @if (daysLeft <= 0) { <span>Closing today!</span> }
+                                        else if (daysLeft == 1) { <span>1 day left</span> }
+                                        else { <span>@daysLeft days left</span> }
+                                    </small>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer bg-white border-top py-3">
+                            <div class="d-flex gap-2 flex-wrap">
+                                @if (job.Status == EagleConnect.Models.JobOfferStatus.Active)
+                                {
+                                    <form method="post" asp-page-handler="Close" class="d-inline">
+                                        <input type="hidden" name="id" value="@job.Id" />
+                                        <button type="submit" class="btn btn-outline-warning btn-sm" 
+                                                onclick="return confirm('Are you sure you want to close this job offer?')">
+                                            <i class="fas fa-times-circle me-1"></i>Close
+                                        </button>
+                                    </form>
+                                }
+                                else if (job.Status == EagleConnect.Models.JobOfferStatus.Closed && job.ApplicationDeadline >= DateTime.UtcNow)
+                                {
+                                    <form method="post" asp-page-handler="Reopen" class="d-inline">
+                                        <input type="hidden" name="id" value="@job.Id" />
+                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                            <i class="fas fa-redo me-1"></i>Reopen
+                                        </button>
+                                    </form>
+                                }
+                                
+                                <a href="@job.Link" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-external-link-alt me-1"></i>View Application Link
+                                </a>
+                                
+                                <form method="post" asp-page-handler="Delete" class="d-inline ms-auto">
+                                    <input type="hidden" name="id" value="@job.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to permanently delete this job offer? This cannot be undone.')">
+                                        <i class="fas fa-trash-alt me-1"></i>Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-briefcase fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted">No Job Offers Yet</h4>
+                <p class="text-muted mb-4">You haven't posted any job offers yet. Start attracting USI talent!</p>
+                <a asp-page="/External/CreateJobOffer" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i>Post Your First Job Offer
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
