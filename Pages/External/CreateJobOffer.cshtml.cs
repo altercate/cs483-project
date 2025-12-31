@@ -130,3 +130,16 @@ public class CreateJobOfferModel : PageModel
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+

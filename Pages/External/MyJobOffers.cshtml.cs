@@ -99,3 +99,16 @@ public class MyJobOffersModel : PageModel
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
